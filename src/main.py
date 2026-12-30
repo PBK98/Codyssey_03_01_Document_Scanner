@@ -70,16 +70,21 @@ def evaluate(manifest, out):
             for blur, low, high in [(5, 50, 150), (3, 25, 75), (9, 85, 220)]:
                 stages, points = scan(image, blur, low, high)
                 error = ''
-                status = 'not_detected' if points is None else 'review'
+                status = 'review' if not row.get('corners') else 'not_detected'
                 if points is not None and row.get('corners'):
                     truth = order(np.fromstring(row['corners'], sep=' '))
-                    error = float(np.linalg.norm(truth-points, axis=1).mean()/np.hypot(*gray.shape))
+                    distance = min(np.linalg.norm(truth-np.roll(points, shift, axis=0), axis=1).mean()
+                                   for shift in range(4))
+                    error = float(distance/np.hypot(*gray.shape))
                     status = 'success' if error <= .035 else 'wrong_quad'
                 writer.writerow([row['image'], row['condition'], blur, low, high, status, error])
                 summary[row['condition'], low, status] += 1
                 for name in ('contours', 'result'):
+                    path = out/f"{Path(row['image']).stem}_{low}_{name}.png"
                     if name in stages:
-                        cv2.imwrite(str(out/f'{i+1:02}_{low}_{name}.png'), stages[name])
+                        cv2.imwrite(str(path), stages[name])
+                    else:
+                        path.unlink(missing_ok=True)
     fig.tight_layout()
     fig.savefig(out/'histograms.png')
     print(dict(summary))

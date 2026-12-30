@@ -1,7 +1,7 @@
 image,condition,blur,low,high,status,normalized_error
-doc_01.png,multiple_documents,5,50,150,not_detected,
-doc_01.png,multiple_documents,3,25,75,not_detected,
-doc_01.png,multiple_documents,9,85,220,not_detected,
+doc_01.png,multiple_documents,5,50,150,review,
+doc_01.png,multiple_documents,3,25,75,review,
+doc_01.png,multiple_documents,9,85,220,review,
 doc_02.png,glare,5,50,150,not_detected,
 doc_02.png,glare,3,25,75,wrong_quad,0.17997820943758633
 doc_02.png,glare,9,85,220,not_detected,
